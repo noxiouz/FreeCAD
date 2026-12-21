@@ -26,6 +26,7 @@
 #include <cstring>
 #include <limits>
 #include <sstream>
+#include <vector>
 
 #ifndef _Standard_Version_HeaderFile
 # include <Standard_Version.hxx>
@@ -1129,14 +1130,9 @@ std::vector<TopoShape> TopoShape::getSubTopoShapes(TopAbs_ShapeEnum type, TopAbs
 
     auto res = _cache->getAncestry(type).getTopoShapes(*this);
     if (avoid != TopAbs_SHAPE && hasSubShape(avoid)) {
-        for (auto it = res.begin(); it != res.end();) {
-            if (_cache->findAncestor(_Shape, it->getShape(), avoid).IsNull()) {
-                ++it;
-            }
-            else {
-                it = res.erase(it);
-            }
-        }
+        std::erase_if(res, [this, avoid](const TopoShape& shape) {
+            return !_cache->findAncestor(_Shape, shape.getShape(), avoid).IsNull();
+        });
     }
     return res;
 }
