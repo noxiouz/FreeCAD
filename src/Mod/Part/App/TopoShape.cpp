@@ -3778,8 +3778,10 @@ void TopoShape::getLinesFromSubShape(
             }
         }
 
+        if (points.size() > vertices.size()) {
+            vertices.reserve(vertices.size() + points.size());
+        }
         auto line_start = vertices.size();
-        vertices.reserve(vertices.size() + points.size());
         std::for_each(points.begin(), points.end(), [&vertices](const gp_Pnt& p) {
             vertices.push_back(Base::convertTo<Base::Vector3d>(p));
         });
